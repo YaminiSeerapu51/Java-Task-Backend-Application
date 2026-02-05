@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Movie API Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+        }
+        .section {
+            margin: 20px 0;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        .response {
+            background-color: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 4px;
+            padding: 10px;
+            margin-top: 10px;
+            white-space: pre-wrap;
+            font-family: monospace;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .form-group {
+            margin: 10px 0;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        input, textarea {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        textarea {
+            height: 60px;
+        }
+        .error {
+            color: #dc3545;
+            background-color: #f8d7da;
+            border: 1px solid #f5c6cb;
+            padding: 10px;
+            border-radius: 4px;
+            margin-top: 10px;
+        }
+        .success {
+            color: #155724;
+            background-color: #d4edda;
+            border: 1px solid #c3e6cb;
+            padding: 10px;
+            border-radius: 4px;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎬 Movie API Test Interface</h1>
+        <p>Test the RESTful API for managing movies. The API is running at: <code>http://localhost:8080</code></p>
+
+        <div class="section">
+            <h2>Get All Movies</h2>
+            <button onclick="getAllMovies()">Get All Movies</button>
+            <div id="getAllResponse" class="response"></div>
+        </div>
+
+        <div class="section">
+            <h2>Get Movie by ID</h2>
+            <div class="form-group">
+                <label for="movieId">Movie ID:</label>
+                <input type="number" id="movieId" value="1" min="1">
+            </div>
+            <button onclick="getMovieById()">Get Movie</button>
+            <div id="getByIdResponse" class="response"></div>
+        </div>
+
+        <div class="section">
+            <h2>Add New Movie</h2>
+            <div class="form-group">
+                <label for="title">Title:</label>
+                <input type="text" id="title" placeholder="Movie title">
+            </div>
+            <div class="form-group">
+                <label for="description">Description:</label>
+                <textarea id="description" placeholder="Movie description (min 10 characters)"></textarea>
+            </div>
+            <div class="form-group">
+                <label for="director">Director:</label>
+                <input type="text" id="director" placeholder="Director name">
+            </div>
+            <div class="form-group">
+                <label for="releaseYear">Release Year:</label>
+                <input type="number" id="releaseYear" placeholder="2023" min="1900" max="2030">
+            </div>
+            <div class="form-group">
+                <label for="duration">Duration (minutes):</label>
+                <input type="number" id="duration" placeholder="120" min="1">
+            </div>
+            <div class="form-group">
+                <label for="genre">Genre:</label>
+                <input type="text" id="genre" placeholder="Action, Drama, Comedy, etc.">
+            </div>
+            <button onclick="addMovie()">Add Movie</button>
+            <div id="addResponse" class="response"></div>
+        </div>
+
+        <div class="section">
+            <h2>Update Movie</h2>
+            <div class="form-group">
+                <label for="updateId">Movie ID to Update:</label>
+                <input type="number" id="updateId" value="1" min="1">
+            </div>
+            <div class="form-group">
+                <label for="updateTitle">New Title:</label>
+                <input type="text" id="updateTitle" placeholder="Updated title">
+            </div>
+            <button onclick="updateMovie()">Update Movie</button>
+            <div id="updateResponse" class="response"></div>
+        </div>
+
+        <div class="section">
+            <h2>Delete Movie</h2>
+            <div class="form-group">
+                <label for="deleteId">Movie ID to Delete:</label>
+                <input type="number" id="deleteId" value="1" min="1">
+            </div>
+            <button onclick="deleteMovie()">Delete Movie</button>
+            <div id="deleteResponse" class="response"></div>
+        </div>
+
+        <div class="section">
+            <h2>Get Movies by Genre</h2>
+            <div class="form-group">
+                <label for="genreFilter">Genre:</label>
+                <input type="text" id="genreFilter" placeholder="Action" value="Drama">
+            </div>
+            <button onclick="getMoviesByGenre()">Get by Genre</button>
+            <div id="genreResponse" class="response"></div>
+        </div>
+
+        <div class="section">
+            <h2>Get Available Movies</h2>
+            <button onclick="getAvailableMovies()">Get Available Movies</button>
+            <div id="availableResponse" class="response"></div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:8080/api/movies';
+
+        async function makeRequest(url, options = {}) {
+            try {
+                const response = await fetch(url, options);
+                const data = await response.json();
+                return {
+                    status: response.status,
+                    data: data,
+                    success: response.ok
+                };
+            } catch (error) {
+                return {
+                    status: 0,
+                    data: { error: error.message },
+                    success: false
+                };
+            }
+        }
+
+        function displayResponse(elementId, result) {
+            const element = document.getElementById(elementId);
+            if (result.success) {
+                element.className = 'response success';
+            } else {
+                element.className = 'response error';
+            }
+            element.textContent = JSON.stringify(result, null, 2);
+        }
+
+        async function getAllMovies() {
+            const result = await makeRequest(API_BASE);
+            displayResponse('getAllResponse', result);
+        }
+
+        async function getMovieById() {
+            const id = document.getElementById('movieId').value;
+            const result = await makeRequest(`${API_BASE}/${id}`);
+            displayResponse('getByIdResponse', result);
+        }
+
+        async function addMovie() {
+            const movie = {
+                title: document.getElementById('title').value,
+                description: document.getElementById('description').value,
+                director: document.getElementById('director').value,
+                releaseYear: parseInt(document.getElementById('releaseYear').value),
+                durationMinutes: parseInt(document.getElementById('duration').value),
+                genre: document.getElementById('genre').value
+            };
+
+            const result = await makeRequest(API_BASE, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(movie)
+            });
+            displayResponse('addResponse', result);
+        }
+
+        async function updateMovie() {
+            const id = document.getElementById('updateId').value;
+            const updateData = {
+                title: document.getElementById('updateTitle').value,
+                description: "Updated description",
+                director: "Updated Director",
+                releaseYear: 2023,
+                durationMinutes: 120,
+                genre: "Updated Genre"
+            };
+
+            const result = await makeRequest(`${API_BASE}/${id}`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(updateData)
+            });
+            displayResponse('updateResponse', result);
+        }
+
+        async function deleteMovie() {
+            const id = document.getElementById('deleteId').value;
+            const result = await makeRequest(`${API_BASE}/${id}`, {
+                method: 'DELETE'
+            });
+            displayResponse('deleteResponse', result);
+        }
+
+        async function getMoviesByGenre() {
+            const genre = document.getElementById('genreFilter').value;
+            const result = await makeRequest(`${API_BASE}/genre/${genre}`);
+            displayResponse('genreResponse', result);
+        }
+
+        async function getAvailableMovies() {
+            const result = await makeRequest(`${API_BASE}/available`);
+            displayResponse('availableResponse', result);
+        }
+
+        // Load all movies on page load
+        window.onload = function() {
+            getAllMovies();
+        };
+    </script>
+</body>
+</html>
