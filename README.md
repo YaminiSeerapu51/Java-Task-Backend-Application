@@ -205,6 +205,4 @@ For production deployment, consider:
 - Implementing security measures
 - Setting up monitoring and logging
 
-## License
 
-This project is for educational purposes. Feel free to modify and use it as needed.
